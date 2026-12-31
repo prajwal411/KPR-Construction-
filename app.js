@@ -151,15 +151,22 @@ if (!house3D) {
 
 // Feed scroll progress continuously into Three.js
 const navLinks = Array.from(document.querySelectorAll('.main-nav .nav-link'));
-const spySections = ['buildStage', 'practice', 'projects', 'estimate']
+const spySections = ['buildStage', 'practice', 'projects', 'materials', 'estimate']
   .map((id) => document.getElementById(id))
   .filter(Boolean);
+const headerProgress = document.getElementById('headerProgress');
 
 function syncScroll() {
   const stageTop = buildStage.offsetTop;
   const stageSpan = Math.max(1, buildStage.offsetHeight - window.innerHeight);
   const progress = clamp((window.scrollY - stageTop) / stageSpan, 0, 1);
   if (house3D) house3D.setScrollProgress(progress);
+
+  // Global document scroll progress bar on header bottom
+  if (headerProgress) {
+    const docMax = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    headerProgress.style.width = `${(clamp(window.scrollY / docMax, 0, 1) * 100).toFixed(2)}%`;
+  }
 
   // Switch header to solid frosted bar once past the 3D construction stage
   const pastStage = window.scrollY >= stageTop + stageSpan + 40;
@@ -292,22 +299,74 @@ function updateMarquee() {
 window.addEventListener('scroll', updateMarquee, { passive: true });
 updateMarquee();
 
-// Tactile 3D tilt on project cards & practice photo (desktop pointers)
+// Tactile 3D tilt + cursor-tracked specular glass sheen on cards & practice photo
 if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
   document.querySelectorAll('.project-card, .practice-media').forEach((card) => {
     card.addEventListener('mousemove', (e) => {
       const r = card.getBoundingClientRect();
       const x = (e.clientX - r.left) / r.width;
       const y = (e.clientY - r.top) / r.height;
-      const rotY = (x - 0.5) * 9;
-      const rotX = (0.5 - y) * 7;
+      const rotY = (x - 0.5) * 8;
+      const rotX = (0.5 - y) * 6;
       card.style.transform = `perspective(1200px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) translateY(-4px)`;
+      card.style.setProperty('--mx', `${(x * 100).toFixed(1)}%`);
+      card.style.setProperty('--my', `${(y * 100).toFixed(1)}%`);
     });
     card.addEventListener('mouseleave', () => {
       card.style.transform = '';
     });
   });
+
+  // Subtle magnetic pull on primary action buttons
+  document.querySelectorAll('[data-magnetic]').forEach((btn) => {
+    btn.addEventListener('mousemove', (e) => {
+      const r = btn.getBoundingClientRect();
+      const dx = (e.clientX - (r.left + r.width / 2)) * 0.16;
+      const dy = (e.clientY - (r.top + r.height / 2)) * 0.2;
+      btn.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+    });
+    btn.addEventListener('mouseleave', () => {
+      btn.style.transform = '';
+    });
+  });
 }
+
+// Scroll-linked parallax depth on showcase images, caption & footer watermark
+const parallaxImgs = Array.from(document.querySelectorAll('[data-parallax-img]'));
+const parallaxCaption = document.querySelector('[data-parallax-caption]');
+const footerWatermark = document.getElementById('footerWatermark');
+let parallaxTicking = false;
+
+function updateParallax() {
+  parallaxTicking = false;
+  const vh = window.innerHeight || 900;
+  for (const img of parallaxImgs) {
+    const r = img.parentElement.getBoundingClientRect();
+    if (r.bottom < -100 || r.top > vh + 100) continue;
+    const norm = (r.top + r.height * 0.5 - vh * 0.5) / vh;
+    img.style.setProperty('--py', `${clamp(norm * -28, -26, 26).toFixed(1)}px`);
+  }
+  if (parallaxCaption) {
+    const r = parallaxCaption.getBoundingClientRect();
+    if (r.bottom > -80 && r.top < vh + 80) {
+      const norm = (r.top - vh * 0.5) / vh;
+      parallaxCaption.style.transform = `translate3d(0, ${(norm * -18).toFixed(1)}px, 0)`;
+    }
+  }
+  if (footerWatermark) {
+    const r = footerWatermark.parentElement.getBoundingClientRect();
+    const drift = clamp((vh - r.top) / vh, 0, 1.4);
+    footerWatermark.style.transform = `translateX(calc(-50% + ${((drift - 0.5) * 44).toFixed(1)}px))`;
+  }
+}
+
+window.addEventListener('scroll', () => {
+  if (!parallaxTicking) {
+    parallaxTicking = true;
+    requestAnimationFrame(updateParallax);
+  }
+}, { passive: true });
+updateParallax();
 
 /* --------------------------------------------------------------------------
    3. Reveal Animations & Animated Counters
@@ -444,6 +503,11 @@ function fmtINR(v) {
 
 function updateEstimator() {
   est.area = Number(estAreaSlider.value);
+  const minA = Number(estAreaSlider.min || 1800);
+  const maxA = Number(estAreaSlider.max || 20000);
+  const pct = ((est.area - minA) / (maxA - minA)) * 100;
+  estAreaSlider.style.setProperty('--slider-pct', `${pct.toFixed(1)}%`);
+
   const lowR = Math.round(est.rate * est.mult * 0.94);
   const highR = Math.round(est.rate * est.mult * 1.1);
   estAreaValue.textContent = `${est.area.toLocaleString('en-IN')} sq. ft.`;
@@ -451,6 +515,11 @@ function updateEstimator() {
   estRateNote.textContent = `~ ₹${lowR.toLocaleString('en-IN')} – ₹${highR.toLocaleString('en-IN')} / sq. ft. · Bengaluru demo avg.`;
   const m = Math.max(6, Math.round(6 + est.area / 560));
   estTimeline.textContent = `${m} – ${m + 3} months`;
+
+  estPrice.classList.remove('is-updating');
+  void estPrice.offsetWidth;
+  estPrice.classList.add('is-updating');
+  setTimeout(() => estPrice.classList.remove('is-updating'), 220);
 }
 
 estTypePills.forEach((p) =>
@@ -526,3 +595,154 @@ if (menuToggle && mobileDrawer) {
   menuToggle.addEventListener('click', () => toggleDrawer());
   mobileDrawer.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => toggleDrawer(false)));
 }
+
+/* --------------------------------------------------------------------------
+   7. Material Atelier (Interactive 3D Photoreal Sample Block)
+   -------------------------------------------------------------------------- */
+const MATERIAL_CATALOG = {
+  concrete: {
+    code: 'MAT · 01 / RCC',
+    title: 'Board-Formed Concrete',
+    img: 'assets/tex-concrete.jpg',
+    rot: 'rotateY(-18deg) rotateX(10deg)',
+    edgeR: '#746e64',
+    edgeT: '#cbc4b8',
+    edgeB: '#4f4b44',
+    role: 'Primary load-bearing frames, arches & exposed soffits',
+    thermal: 'High thermal mass — softens daytime peaks up to 4.5°C',
+    climate: 'Breathable silane seal built for Bengaluru monsoons',
+    life: '50+ years with calm architectural weathering'
+  },
+  laterite: {
+    code: 'MAT · 02 / STONE',
+    title: 'Deccan Laterite Stone',
+    img: 'assets/tex-laterite.jpg',
+    rot: 'rotateY(16deg) rotateX(8deg)',
+    edgeR: '#6c311b',
+    edgeT: '#b76a49',
+    edgeB: '#4c2010',
+    role: 'Breathable feature masonry, courtyard plinths & compound walls',
+    thermal: 'Porous cellular matrix naturally buffers radiant heat',
+    climate: 'Locally quarried South Indian stone with low embodied carbon',
+    life: 'Deepens into rich burnt terracotta patina over decades'
+  },
+  teak: {
+    code: 'MAT · 03 / TIMBER',
+    title: 'Burma Teak Louvers',
+    img: 'assets/tex-teak.jpg',
+    rot: 'rotateY(-16deg) rotateX(-8deg)',
+    edgeR: '#5a3218',
+    edgeT: '#ab6e3f',
+    edgeB: '#3e210e',
+    role: 'Operable privacy screens, ceiling soffits & floating stair treads',
+    thermal: 'Natural shading screen cutting western solar glare',
+    climate: 'Rich natural oils resist humidity, termites & warping',
+    life: 'Refresh satin exterior oil every 3–5 years for honey warmth'
+  },
+  terrazzo: {
+    code: 'MAT · 04 / FLOORING',
+    title: 'In-Situ Honed Terrazzo',
+    img: 'assets/tex-terrazzo.jpg',
+    rot: 'rotateY(14deg) rotateX(-6deg)',
+    edgeR: '#b5aa99',
+    edgeT: '#e9e2d5',
+    edgeB: '#8e8474',
+    role: 'Seamless poured living pavilions, plinth decks & stair landings',
+    thermal: 'Naturally cool underfoot during peak Bengaluru summers',
+    climate: 'Dense honed marble & quartz aggregate resists moisture',
+    life: 'Re-polish decades later to restore original satin sheen'
+  }
+};
+
+const MAT_ORDER = ['concrete', 'laterite', 'teak', 'terrazzo'];
+const materialCube = document.getElementById('materialCube');
+const matHeroImg = document.getElementById('matHeroImg');
+const matCode = document.getElementById('matCode');
+const matTitle = document.getElementById('matTitle');
+const specRole = document.getElementById('specRole');
+const specThermal = document.getElementById('specThermal');
+const specClimate = document.getElementById('specClimate');
+const specLife = document.getElementById('specLife');
+const swatchBtns = Array.from(document.querySelectorAll('.swatch-btn'));
+let activeMatKey = 'concrete';
+
+function selectMaterial(key) {
+  const m = MATERIAL_CATALOG[key];
+  if (!m || !materialCube) return;
+  activeMatKey = key;
+
+  swatchBtns.forEach((b) => {
+    const active = b.dataset.mat === key;
+    b.classList.toggle('is-active', active);
+    b.setAttribute('aria-selected', String(active));
+  });
+
+  materialCube.classList.add('is-swapping');
+  materialCube.style.setProperty('--mat-edge-r', m.edgeR);
+  materialCube.style.setProperty('--mat-edge-t', m.edgeT);
+  materialCube.style.setProperty('--mat-edge-b', m.edgeB);
+  materialCube.style.transform = m.rot;
+
+  setTimeout(() => {
+    matHeroImg.src = m.img;
+    matHeroImg.alt = `${m.title} macro architectural texture`;
+    matCode.textContent = m.code;
+    matTitle.textContent = m.title;
+    specRole.textContent = m.role;
+    specThermal.textContent = m.thermal;
+    specClimate.textContent = m.climate;
+    specLife.textContent = m.life;
+    materialCube.classList.remove('is-swapping');
+  }, 150);
+}
+
+swatchBtns.forEach((btn) => {
+  btn.addEventListener('click', () => selectMaterial(btn.dataset.mat));
+});
+
+if (materialCube) {
+  materialCube.addEventListener('click', () => {
+    const nextIdx = (MAT_ORDER.indexOf(activeMatKey) + 1) % MAT_ORDER.length;
+    selectMaterial(MAT_ORDER[nextIdx]);
+  });
+
+  const stageWrap = materialCube.parentElement;
+  if (stageWrap && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    stageWrap.addEventListener('mousemove', (e) => {
+      const r = stageWrap.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width;
+      const y = (e.clientY - r.top) / r.height;
+      const rotY = (x - 0.5) * 34;
+      const rotX = (0.5 - y) * 24;
+      materialCube.style.transform = `rotateY(${rotY.toFixed(1)}deg) rotateX(${rotX.toFixed(1)}deg)`;
+      materialCube.style.setProperty('--mx', `${(x * 100).toFixed(1)}%`);
+      materialCube.style.setProperty('--my', `${(y * 100).toFixed(1)}%`);
+    });
+    stageWrap.addEventListener('mouseleave', () => {
+      const m = MATERIAL_CATALOG[activeMatKey];
+      if (m) materialCube.style.transform = m.rot;
+    });
+  }
+}
+
+/* --------------------------------------------------------------------------
+   8. Engineering Standards Smooth Accordion
+   -------------------------------------------------------------------------- */
+const accItems = Array.from(document.querySelectorAll('.acc-item'));
+accItems.forEach((item) => {
+  const trigger = item.querySelector('.acc-trigger');
+  if (!trigger) return;
+  trigger.addEventListener('click', () => {
+    const isOpen = item.classList.contains('is-open');
+    accItems.forEach((other) => {
+      other.classList.remove('is-open');
+      const btn = other.querySelector('.acc-trigger');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    });
+    if (!isOpen) {
+      item.classList.add('is-open');
+      trigger.setAttribute('aria-expanded', 'true');
+    }
+  });
+});
+

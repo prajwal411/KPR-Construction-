@@ -1503,3 +1503,683 @@ input[type='range']#estAreaSlider::-webkit-slider-thumb {
     font-size: 0.58rem;
   }
 }
+
+/* ==========================================================================
+   V3 UPGRADE: TACTILE ARCHITECTURAL TEXTURES & RICH SCROLL ANIMATIONS
+   Applies physical stone, plaster, concrete & brushed basalt surfaces
+   plus masked typography reveals, parallax, sheen & 3D Material Atelier.
+   ========================================================================== */
+
+/* Global subtle plaster/paper micro-grain */
+.site-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.036;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: multiply;
+}
+
+/* Hairline bronze scroll progress bar on header bottom */
+.header-progress {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  width: 0%;
+  background: linear-gradient(90deg, #b85a32 0%, #d47a4c 100%);
+  pointer-events: none;
+  transition: width 0.08s linear;
+}
+
+/* Tactile Architectural Section Surfaces */
+.practice {
+  background:
+    radial-gradient(ellipse 70% 55% at 88% 14%, rgba(184, 90, 50, 0.065), transparent 65%),
+    linear-gradient(180deg, rgba(250, 248, 244, 0.94), rgba(247, 244, 238, 0.96)),
+    url("assets/tex-terrazzo.jpg") center / 520px repeat;
+  overflow-x: clip;
+}
+
+.projects {
+  background:
+    radial-gradient(ellipse 65% 50% at 10% 80%, rgba(184, 90, 50, 0.06), transparent 68%),
+    linear-gradient(180deg, rgba(241, 237, 230, 0.92), rgba(244, 241, 236, 0.95)),
+    url("assets/tex-concrete.jpg") center / 640px repeat;
+  border-top: 1px solid var(--line-light);
+}
+
+.materials {
+  background:
+    radial-gradient(ellipse 60% 60% at 24% 52%, rgba(184, 90, 50, 0.09), transparent 66%),
+    linear-gradient(180deg, rgba(235, 229, 219, 0.94), rgba(240, 235, 226, 0.97)),
+    url("assets/tex-terrazzo.jpg") center / 460px repeat;
+  border-top: 1px solid var(--line-light);
+  position: relative;
+  z-index: 3;
+}
+
+.standards {
+  background:
+    radial-gradient(ellipse 60% 65% at 82% 20%, rgba(184, 90, 50, 0.14), transparent 66%),
+    linear-gradient(180deg, rgba(20, 20, 18, 0.94), rgba(16, 16, 14, 0.97)),
+    url("assets/tex-concrete.jpg") center / 540px repeat;
+  color: var(--ink-light);
+  position: relative;
+  z-index: 3;
+  border-top: 1px solid var(--line-dark);
+}
+
+.estimator {
+  background:
+    radial-gradient(ellipse 55% 60% at 18% 82%, rgba(184, 90, 50, 0.13), transparent 64%),
+    linear-gradient(180deg, rgba(24, 23, 21, 0.95), rgba(18, 18, 16, 0.97)),
+    url("assets/tex-terrazzo.jpg") center / 480px repeat;
+  border-top: 1px solid var(--line-dark);
+}
+
+.contact {
+  background:
+    radial-gradient(ellipse 55% 55% at 88% 85%, rgba(184, 90, 50, 0.075), transparent 65%),
+    linear-gradient(180deg, rgba(248, 245, 240, 0.94), rgba(244, 241, 236, 0.97)),
+    url("assets/tex-concrete.jpg") center / 620px repeat;
+}
+
+/* Dark Section Meta Bar */
+.section-meta-bar.dark-bar {
+  border-bottom-color: var(--line-dark);
+}
+
+/* Masked Architectural Heading Line Reveals */
+.reveal-mask .mask-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.07em;
+}
+
+.reveal-mask .mask-line::first-line,
+.reveal-mask .mask-line {
+  transform: translateY(0);
+}
+
+.reveal .reveal-mask .mask-line {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.65s var(--ease-smooth), transform 0.78s var(--ease-smooth);
+}
+
+.reveal.is-revealed .reveal-mask .mask-line:nth-child(1) {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0.06s;
+}
+
+.reveal.is-revealed .reveal-mask .mask-line:nth-child(2) {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0.18s;
+}
+
+.reveal-delay-1 {
+  transition-delay: 0.12s;
+}
+
+/* Parallax-Ready Media Frames */
+.photo-frame img[data-parallax-img],
+.project-media img[data-parallax-img] {
+  transform: scale(1.12) translate3d(0, var(--py, 0px), 0);
+  transition: transform 0.15s linear;
+  will-change: transform;
+}
+
+.project-card:hover .project-media img[data-parallax-img] {
+  transform: scale(1.16) translate3d(0, var(--py, 0px), 0);
+}
+
+/* Cursor-Tracked Specular Glass Sheen */
+.card-sheen,
+.cube-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 250, 240, 0.28) 0%,
+    rgba(255, 250, 240, 0.06) 32%,
+    transparent 58%
+  );
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  z-index: 2;
+}
+
+.project-card:hover .card-sheen,
+.material-stage-wrap:hover .cube-sheen {
+  opacity: 1;
+}
+
+.project-index {
+  z-index: 3;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(244, 241, 236, 0.18);
+}
+
+/* Enhanced Tactile Card Elevation */
+.project-card {
+  box-shadow: 0 12px 30px rgba(20, 20, 18, 0.06);
+  background:
+    linear-gradient(180deg, rgba(252, 250, 247, 0.96), rgba(247, 244, 239, 0.98));
+  will-change: transform;
+}
+
+.photo-caption {
+  box-shadow: 0 22px 44px rgba(20, 20, 18, 0.22);
+  border-left: 2px solid var(--accent);
+  will-change: transform;
+}
+
+/* ==========================================================================
+   SECTION 4: MATERIAL ATELIER (3D Photoreal Sample Block)
+   ========================================================================== */
+.materials-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(2.5rem, 6vw, 5.5rem);
+  align-items: center;
+}
+
+.material-stage-wrap {
+  position: relative;
+  min-height: 440px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  perspective: 1400px;
+}
+
+.material-shadow-plate {
+  position: absolute;
+  width: 280px;
+  height: 52px;
+  bottom: 52px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(20, 20, 18, 0.26) 0%, transparent 72%);
+  filter: blur(10px);
+  pointer-events: none;
+}
+
+.material-3d-cube {
+  position: relative;
+  width: min(320px, 78vw);
+  height: min(340px, 82vw);
+  transform-style: preserve-3d;
+  transform: rotateY(-18deg) rotateX(10deg);
+  transition: transform 0.65s var(--ease-smooth);
+  cursor: pointer;
+}
+
+.cube-face {
+  position: absolute;
+  backface-visibility: hidden;
+}
+
+.cube-front {
+  inset: 0;
+  transform: translateZ(18px);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: #201e1b;
+  box-shadow: 0 32px 60px rgba(20, 20, 18, 0.2);
+}
+
+.cube-front img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s var(--ease-arch), opacity 0.35s ease;
+}
+
+.material-3d-cube.is-swapping .cube-front img {
+  opacity: 0.45;
+  transform: scale(1.06);
+}
+
+.cube-stamp {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  padding: 1.5rem 1.4rem 1.25rem;
+  background: linear-gradient(180deg, transparent 0%, rgba(16, 15, 13, 0.82) 100%);
+  color: var(--ink-light);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.cube-stamp .mono-xs {
+  color: #e4956b;
+}
+
+.cube-name {
+  font-family: var(--font-display);
+  font-size: 1.72rem;
+  line-height: 1.04;
+}
+
+/* Thick beveled stone edges matched via CSS custom properties */
+.cube-right {
+  width: 36px;
+  height: 100%;
+  right: 0;
+  top: 0;
+  transform-origin: right center;
+  transform: translateZ(18px) rotateY(90deg);
+  background: var(--mat-edge-r, #6a645b);
+}
+
+.cube-left {
+  width: 36px;
+  height: 100%;
+  left: 0;
+  top: 0;
+  transform-origin: left center;
+  transform: translateZ(18px) rotateY(-90deg);
+  background: var(--mat-edge-r, #6a645b);
+}
+
+.cube-top {
+  width: 100%;
+  height: 36px;
+  top: 0;
+  left: 0;
+  transform-origin: top center;
+  transform: translateZ(18px) rotateX(-90deg);
+  background: var(--mat-edge-t, #c5beb3);
+}
+
+.cube-bottom {
+  width: 100%;
+  height: 36px;
+  bottom: 0;
+  left: 0;
+  transform-origin: bottom center;
+  transform: translateZ(18px) rotateX(90deg);
+  background: var(--mat-edge-b, #4c4841);
+}
+
+.mat-hint {
+  margin-top: 2.3rem;
+  opacity: 0.72;
+}
+
+.materials-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+}
+
+.swatch-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.7rem;
+  margin-top: 0.4rem;
+}
+
+.swatch-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.58rem;
+  background: rgba(252, 250, 246, 0.78);
+  border: 1px solid var(--line-light);
+  border-radius: 2px;
+  text-align: left;
+  transition: transform 0.28s var(--ease-arch), border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.28s ease;
+}
+
+.swatch-btn img {
+  width: 52px;
+  height: 52px;
+  object-fit: cover;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.swatch-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+}
+
+.swatch-meta .mono-xs {
+  color: var(--accent);
+}
+
+.swatch-meta strong {
+  font-size: 0.84rem;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.swatch-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--ink);
+  box-shadow: 0 10px 24px rgba(20, 20, 18, 0.08);
+}
+
+.swatch-btn.is-active {
+  background: var(--bg-basalt);
+  color: var(--ink-light);
+  border-color: var(--bg-basalt);
+  box-shadow: 0 16px 32px rgba(20, 20, 18, 0.18);
+}
+
+.mat-spec-sheet {
+  border-top: 1px solid var(--line-light-strong);
+  margin-top: 0.4rem;
+}
+
+.mat-spec-sheet > div {
+  display: grid;
+  grid-template-columns: 145px 1fr;
+  gap: 1rem;
+  padding-block: 0.85rem;
+  border-bottom: 1px solid var(--line-light);
+  align-items: baseline;
+}
+
+.mat-spec-sheet dt {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-subtle);
+}
+
+.mat-spec-sheet dd {
+  font-size: 0.89rem;
+  font-weight: 500;
+  color: var(--ink);
+  transition: opacity 0.25s ease;
+}
+
+/* ==========================================================================
+   SECTION 5: ENGINEERING STANDARDS (Accordion on Brushed Basalt)
+   ========================================================================== */
+.standards-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: clamp(2.5rem, 6vw, 5.5rem);
+  align-items: start;
+}
+
+.standards-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 1.3rem;
+}
+
+.standards-photo-mini {
+  position: relative;
+  margin-top: 0.85rem;
+  overflow: hidden;
+  border-radius: 2px;
+  border: 1px solid var(--line-dark);
+  aspect-ratio: 16 / 9;
+}
+
+.standards-photo-mini img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.62) contrast(1.08);
+  transition: transform 0.8s var(--ease-arch);
+}
+
+.standards-photo-mini:hover img {
+  transform: scale(1.05);
+}
+
+.mini-overlay {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 1.1rem 1.25rem;
+  background: linear-gradient(180deg, transparent, rgba(16, 15, 13, 0.86));
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+  font-size: 0.84rem;
+}
+
+.mini-overlay .mono-xs {
+  color: #e4956b;
+}
+
+.accordion {
+  border-top: 1px solid var(--line-dark-strong);
+}
+
+.acc-item {
+  border-bottom: 1px solid var(--line-dark);
+  transition: background-color 0.3s ease;
+}
+
+.acc-item:hover,
+.acc-item.is-open {
+  background: rgba(244, 241, 236, 0.035);
+}
+
+.acc-trigger {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 42px 1fr 28px;
+  gap: 1rem;
+  align-items: center;
+  padding: 1.5rem 0.75rem;
+  text-align: left;
+  color: var(--ink-light);
+}
+
+.acc-num {
+  color: var(--accent);
+}
+
+.acc-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.45rem, 2.2vw, 1.9rem);
+  font-weight: 400;
+  line-height: 1.1;
+  transition: color 0.25s ease;
+}
+
+.acc-item.is-open .acc-title {
+  color: #f7dfc9;
+}
+
+.acc-icon {
+  font-family: var(--font-mono);
+  font-size: 1.25rem;
+  font-weight: 300;
+  color: var(--accent);
+  text-align: center;
+  transition: transform 0.38s var(--ease-arch);
+}
+
+.acc-item.is-open .acc-icon {
+  transform: rotate(45deg);
+}
+
+.acc-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.42s var(--ease-arch);
+}
+
+.acc-item.is-open .acc-panel {
+  grid-template-rows: 1fr;
+}
+
+.acc-panel-inner {
+  overflow: hidden;
+  padding-inline: calc(42px + 1.75rem) 1.5rem;
+}
+
+.acc-panel-inner p {
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: var(--ink-light-muted);
+  padding-bottom: 1.1rem;
+}
+
+.acc-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  padding-bottom: 1.6rem;
+}
+
+.acc-tags span {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.3rem 0.62rem;
+  border: 1px solid rgba(184, 90, 50, 0.42);
+  color: #eab38f;
+  background: rgba(184, 90, 50, 0.08);
+}
+
+/* Dynamic Bronze Fill on Estimator Range Slider */
+input[type='range']#estAreaSlider {
+  background: linear-gradient(
+    to right,
+    var(--accent) 0%,
+    var(--accent) var(--slider-pct, 15%),
+    rgba(244, 241, 236, 0.24) var(--slider-pct, 15%),
+    rgba(244, 241, 236, 0.24) 100%
+  );
+  height: 3px;
+  border-radius: 2px;
+}
+
+.est-result-panel {
+  background:
+    radial-gradient(ellipse 80% 70% at 100% 0%, rgba(184, 90, 50, 0.16), transparent 60%),
+    rgba(28, 27, 24, 0.94);
+  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.36);
+}
+
+.est-price.is-updating {
+  color: #f0b08a;
+  transition: color 0.18s ease;
+}
+
+/* ==========================================================================
+   Editorial Quote Band
+   ========================================================================== */
+.quote-band {
+  background:
+    linear-gradient(180deg, rgba(235, 229, 219, 0.92), rgba(242, 238, 231, 0.96)),
+    url("assets/tex-terrazzo.jpg") center / 420px repeat;
+  border-block: 1px solid var(--line-light);
+  padding-block: clamp(4.2rem, 8vw, 6.8rem);
+  position: relative;
+  z-index: 3;
+}
+
+.quote-inner {
+  max-width: 820px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.2rem;
+}
+
+.quote-mark {
+  font-family: var(--font-display);
+  font-size: 4.5rem;
+  line-height: 0.5;
+  color: var(--accent);
+  opacity: 0.8;
+}
+
+.quote-text {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1.75rem, 3.2vw, 2.65rem);
+  line-height: 1.22;
+  color: var(--ink);
+  letter-spacing: -0.015em;
+}
+
+/* Tactile Contact Sheet & Footer Watermark */
+.contact-form-wrap {
+  background: rgba(252, 250, 247, 0.94);
+  box-shadow: 0 24px 54px rgba(20, 20, 18, 0.08);
+  border-top: 2px solid var(--accent);
+}
+
+.site-footer {
+  overflow: hidden;
+  padding-block: 4.2rem 2.4rem;
+}
+
+.footer-watermark {
+  position: absolute;
+  left: 50%;
+  bottom: -0.22em;
+  transform: translateX(-50%);
+  font-family: var(--font-display);
+  font-size: clamp(8rem, 24vw, 20rem);
+  line-height: 0.78;
+  letter-spacing: 0.14em;
+  color: rgba(244, 241, 236, 0.035);
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+  will-change: transform;
+}
+
+.site-footer .container {
+  position: relative;
+  z-index: 2;
+}
+
+/* Responsive updates for new sections */
+@media (max-width: 900px) {
+  .materials-layout,
+  .standards-grid {
+    grid-template-columns: 1fr;
+  }
+  .material-stage-wrap {
+    min-height: 360px;
+  }
+  .acc-panel-inner {
+    padding-inline: 0.75rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .swatch-grid,
+  .mat-spec-sheet > div {
+    grid-template-columns: 1fr;
+  }
+  .mat-spec-sheet > div {
+    gap: 0.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .reveal .reveal-mask .mask-line {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+

@@ -30,6 +30,9 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <!-- Subtle architectural plaster grain overlay -->
+  <div class="site-grain" aria-hidden="true"></div>
+
   <!-- Fixed Minimal Architectural Header -->
   <header class="site-header" id="siteHeader">
     <div class="header-inner">
@@ -48,12 +51,13 @@
       <nav class="main-nav" aria-label="Primary navigation">
         <a href="#buildStage" class="nav-link is-active" id="navBuild">3D Build</a>
         <a href="#practice" class="nav-link" id="navPractice">Practice</a>
-        <a href="#projects" class="nav-link" id="navProjects">Selected Works</a>
+        <a href="#projects" class="nav-link" id="navProjects">Works</a>
+        <a href="#materials" class="nav-link" id="navMaterials">Materials</a>
         <a href="#estimate" class="nav-link" id="navEstimate">Estimator</a>
       </nav>
 
       <div class="header-actions">
-        <a href="#contact" class="btn btn-sm btn-primary" id="headerConsultBtn">
+        <a href="#contact" class="btn btn-sm btn-primary" id="headerConsultBtn" data-magnetic>
           <span>Commission</span>
           <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true">
             <path d="M2 12L12 2M12 2H4.5M12 2V9.5" stroke="currentColor" stroke-width="1.3" />
@@ -71,6 +75,7 @@
         </button>
       </div>
     </div>
+    <div class="header-progress" id="headerProgress" aria-hidden="true"></div>
   </header>
 
   <!-- Mobile Drawer -->
@@ -79,8 +84,9 @@
       <a href="#buildStage" class="mobile-nav-link"><span>01</span>3D Build</a>
       <a href="#practice" class="mobile-nav-link"><span>02</span>Practice</a>
       <a href="#projects" class="mobile-nav-link"><span>03</span>Selected Works</a>
-      <a href="#estimate" class="mobile-nav-link"><span>04</span>Estimator</a>
-      <a href="#contact" class="mobile-nav-link"><span>05</span>Commission</a>
+      <a href="#materials" class="mobile-nav-link"><span>04</span>Materials</a>
+      <a href="#estimate" class="mobile-nav-link"><span>05</span>Estimator</a>
+      <a href="#contact" class="mobile-nav-link"><span>06</span>Commission</a>
     </nav>
     <div class="mobile-drawer-foot">
       <p>Bengaluru, Karnataka · India</p>
@@ -225,17 +231,19 @@
               <img
                 src="assets/craft-structure.jpg"
                 alt="Precision curved board-formed concrete arches meeting recessed timber soffit"
+                data-parallax-img
               />
             </div>
-            <div class="photo-caption">
+            <div class="photo-caption" data-parallax-caption>
               <span class="mono-xs accent-text">CRAFT DETAIL · RCC</span>
               <span>Board-formed concrete arch &amp; Burma teak soffit junction</span>
             </div>
           </div>
 
           <div class="practice-copy reveal">
-            <h2 class="display-h2">
-              Every slab, joint, and shadow <em>engineered first.</em>
+            <h2 class="display-h2 reveal-mask">
+              <span class="mask-line">Every slab, joint, and</span>
+              <span class="mask-line">shadow <em>engineered first.</em></span>
             </h2>
             <p class="body-lg">
               The 3D villa you just scrolled through mirrors how KPR Constructions executes real
@@ -276,7 +284,10 @@
         <div class="section-head-split reveal">
           <div>
             <span class="mono-label">03 / Selected Works</span>
-            <h2 class="display-h2">Architecture built for <em>permanence.</em></h2>
+            <h2 class="display-h2 reveal-mask">
+              <span class="mask-line">Architecture built</span>
+              <span class="mask-line">for <em>permanence.</em></span>
+            </h2>
           </div>
           <div class="filter-bar" role="tablist" aria-label="Filter projects">
             <button class="filter-btn is-active" data-filter="all" id="filterAll">All (04)</button>
@@ -287,9 +298,10 @@
         </div>
 
         <div class="projects-grid">
-          <article class="project-card project-featured" data-category="residential" data-project="banyan" id="projectBanyan">
+          <article class="project-card project-featured reveal" data-category="residential" data-project="banyan" id="projectBanyan">
             <div class="project-media">
-              <img src="assets/project-villa.jpg" alt="The Banyan Courtyard limestone and teak villa in Bengaluru" />
+              <img src="assets/project-villa.jpg" alt="The Banyan Courtyard limestone and teak villa in Bengaluru" data-parallax-img />
+              <div class="card-sheen" aria-hidden="true"></div>
               <span class="project-index mono-xs">01 · RESIDENTIAL</span>
             </div>
             <div class="project-info">
@@ -309,9 +321,10 @@
             </div>
           </article>
 
-          <article class="project-card" data-category="commercial" data-project="indiranagar" id="projectIndiranagar">
+          <article class="project-card reveal reveal-delay-1" data-category="commercial" data-project="indiranagar" id="projectIndiranagar">
             <div class="project-media">
-              <img src="assets/project-commercial.jpg" alt="Terraced Studio Block boutique commercial office in Bengaluru" />
+              <img src="assets/project-commercial.jpg" alt="Terraced Studio Block boutique commercial office in Bengaluru" data-parallax-img />
+              <div class="card-sheen" aria-hidden="true"></div>
               <span class="project-index mono-xs">02 · COMMERCIAL</span>
             </div>
             <div class="project-info">
@@ -331,9 +344,10 @@
             </div>
           </article>
 
-          <article class="project-card" data-category="interiors" data-project="sadashivanagar" id="projectSadashivanagar">
+          <article class="project-card reveal" data-category="interiors" data-project="sadashivanagar" id="projectSadashivanagar">
             <div class="project-media">
-              <img src="assets/project-interiors.jpg" alt="Lightwell Pavilion double-height terrazzo living space" />
+              <img src="assets/project-interiors.jpg" alt="Lightwell Pavilion double-height terrazzo living space" data-parallax-img />
+              <div class="card-sheen" aria-hidden="true"></div>
               <span class="project-index mono-xs">03 · INTERIORS</span>
             </div>
             <div class="project-info">
@@ -353,9 +367,10 @@
             </div>
           </article>
 
-          <article class="project-card project-featured-alt" data-category="residential" data-project="pavilion" id="projectPavilion">
+          <article class="project-card project-featured-alt reveal reveal-delay-1" data-category="residential" data-project="pavilion" id="projectPavilion">
             <div class="project-media">
-              <img src="assets/project-pavilion.jpg" alt="Canopy Sky Terrace rooftop infinity pool pavilion at twilight" />
+              <img src="assets/project-pavilion.jpg" alt="Canopy Sky Terrace rooftop infinity pool pavilion at twilight" data-parallax-img />
+              <div class="card-sheen" aria-hidden="true"></div>
               <span class="project-index mono-xs">04 · VILLA &amp; TERRACE</span>
             </div>
             <div class="project-info">
@@ -383,15 +398,232 @@
     </section>
 
     <!-- =========================================================
-         SECTION 4: INTERACTIVE BENGALURU COST ESTIMATOR
+         SECTION 4: MATERIAL ATELIER (Photoreal 3D Sample Swatches)
+         ========================================================= -->
+    <section class="materials section-pad" id="materials">
+      <div class="container">
+        <div class="section-meta-bar reveal">
+          <span class="mono-label">04 / Material Atelier</span>
+          <span class="mono-xs muted">Tactile assemblies for sun &amp; monsoon</span>
+        </div>
+
+        <div class="materials-layout">
+          <div class="material-stage-wrap reveal">
+            <div class="material-shadow-plate" aria-hidden="true"></div>
+            <div class="material-3d-cube" id="materialCube" aria-label="Interactive 3D material swatch">
+              <div class="cube-face cube-front">
+                <img src="assets/tex-concrete.jpg" alt="Macro texture swatch" id="matHeroImg" />
+                <div class="cube-sheen" aria-hidden="true"></div>
+                <div class="cube-stamp">
+                  <span class="mono-xs" id="matCode">MAT · 01 / RCC</span>
+                  <span class="cube-name" id="matTitle">Board-Formed Concrete</span>
+                </div>
+              </div>
+              <div class="cube-face cube-top"></div>
+              <div class="cube-face cube-right"></div>
+              <div class="cube-face cube-left"></div>
+              <div class="cube-face cube-bottom"></div>
+            </div>
+            <span class="mono-xs muted mat-hint">Move cursor to tilt · Click sample to swap</span>
+          </div>
+
+          <div class="materials-info reveal">
+            <h2 class="display-h2 reveal-mask">
+              <span class="mask-line">Honest surfaces</span>
+              <span class="mask-line">that <em>age with warmth.</em></span>
+            </h2>
+            <p class="body-md muted">
+              We specify tactile mineral stones, oiled timber, and architectural concrete chosen
+              specifically to weather Bengaluru’s high-altitude UV rays and monsoon downpours.
+            </p>
+
+            <div class="swatch-grid" role="tablist" aria-label="Select architectural material">
+              <button class="swatch-btn is-active" role="tab" aria-selected="true" data-mat="concrete" id="matBtnConcrete">
+                <img src="assets/tex-concrete.jpg" alt="" />
+                <div class="swatch-meta">
+                  <span class="mono-xs">01</span>
+                  <strong>Board-Formed Concrete</strong>
+                </div>
+              </button>
+              <button class="swatch-btn" role="tab" aria-selected="false" data-mat="laterite" id="matBtnLaterite">
+                <img src="assets/tex-laterite.jpg" alt="" />
+                <div class="swatch-meta">
+                  <span class="mono-xs">02</span>
+                  <strong>Deccan Laterite Stone</strong>
+                </div>
+              </button>
+              <button class="swatch-btn" role="tab" aria-selected="false" data-mat="teak" id="matBtnTeak">
+                <img src="assets/tex-teak.jpg" alt="" />
+                <div class="swatch-meta">
+                  <span class="mono-xs">03</span>
+                  <strong>Burma Teak Louvers</strong>
+                </div>
+              </button>
+              <button class="swatch-btn" role="tab" aria-selected="false" data-mat="terrazzo" id="matBtnTerrazzo">
+                <img src="assets/tex-terrazzo.jpg" alt="" />
+                <div class="swatch-meta">
+                  <span class="mono-xs">04</span>
+                  <strong>In-Situ Honed Terrazzo</strong>
+                </div>
+              </button>
+            </div>
+
+            <dl class="mat-spec-sheet">
+              <div>
+                <dt>Structural Role</dt>
+                <dd id="specRole">Primary load-bearing frames, arches &amp; exposed soffits</dd>
+              </div>
+              <div>
+                <dt>Thermal Behavior</dt>
+                <dd id="specThermal">High thermal mass — softens daytime peaks up to 4.5°C</dd>
+              </div>
+              <div>
+                <dt>Climate Fit</dt>
+                <dd id="specClimate">Breathable silane seal built for Bengaluru monsoons</dd>
+              </div>
+              <div>
+                <dt>Lifespan &amp; Patina</dt>
+                <dd id="specLife">50+ years with calm architectural weathering</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 5: ENGINEERING STANDARDS (Textured Dark Accordion)
+         ========================================================= -->
+    <section class="standards section-pad" id="standards">
+      <div class="container">
+        <div class="section-meta-bar dark-bar reveal">
+          <span class="mono-label on-dark-muted">05 / Engineering Standards</span>
+          <span class="mono-xs on-dark-muted">How every build is verified</span>
+        </div>
+
+        <div class="standards-grid">
+          <div class="standards-intro reveal">
+            <h2 class="display-h2 light-text reveal-mask">
+              <span class="mask-line">Craft backed by</span>
+              <span class="mask-line"><em>measurable</em> rigor.</span>
+            </h2>
+            <p class="body-md on-dark-muted">
+              Behind every calm plaster wall and timber cantilever sits a documented engineering
+              protocol tracked across twenty-four sign-off gates.
+            </p>
+            <div class="standards-photo-mini">
+              <img src="assets/tex-concrete.jpg" alt="Architectural concrete formwork surface texture" />
+              <div class="mini-overlay">
+                <span class="mono-xs">QA PROTOCOL · ISO-ALIGNED</span>
+                <span>Zero-compromise structural integrity</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion reveal" id="standardsAccordion">
+            <div class="acc-item is-open">
+              <button class="acc-trigger" type="button" aria-expanded="true" id="accBtn0">
+                <span class="acc-num mono-xs">01</span>
+                <span class="acc-title">Geotechnical &amp; Foundation Audit</span>
+                <span class="acc-icon" aria-hidden="true">+</span>
+              </button>
+              <div class="acc-panel">
+                <div class="acc-panel-inner">
+                  <p>
+                    Independent borehole soil testing maps bearing capacity across Bengaluru’s
+                    variable red-earth, laterite, and granite beds before any footing excavation
+                    begins. Foundations are over-engineered for drainage and zero differential settling.
+                  </p>
+                  <div class="acc-tags">
+                    <span>Total-Station ±2mm</span>
+                    <span>Crystalline Waterproofing</span>
+                    <span>SPT Bore Logs</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="acc-item">
+              <button class="acc-trigger" type="button" aria-expanded="false" id="accBtn1">
+                <span class="acc-num mono-xs">02</span>
+                <span class="acc-title">Lab-Certified Concrete &amp; Fe550D Steel</span>
+                <span class="acc-icon" aria-hidden="true">+</span>
+              </button>
+              <div class="acc-panel">
+                <div class="acc-panel-inner">
+                  <p>
+                    Every batch of ready-mix M30–M40 concrete undergoes slump and 7/28-day cube
+                    compression testing, while reinforcement cages are photo-documented and
+                    engineer-certified prior to shuttering closure.
+                  </p>
+                  <div class="acc-tags">
+                    <span>M30–M40 Batch Mix</span>
+                    <span>Fe550D TMT</span>
+                    <span>28-Day Cube Test</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="acc-item">
+              <button class="acc-trigger" type="button" aria-expanded="false" id="accBtn2">
+                <span class="acc-num mono-xs">03</span>
+                <span class="acc-title">Passive Climate &amp; Monsoon Envelope</span>
+                <span class="acc-icon" aria-hidden="true">+</span>
+              </button>
+              <div class="acc-panel">
+                <div class="acc-panel-inner">
+                  <p>
+                    Deep cantilevered eaves, western Burma teak louvers, rainwater harvesting sumps,
+                    and thermally broken Low-E glazing reduce artificial cooling loads dramatically
+                    while protecting interiors against driving monsoon rain.
+                  </p>
+                  <div class="acc-tags">
+                    <span>SHGC 0.32 Glazing</span>
+                    <span>RWH Recharge</span>
+                    <span>Cross-Ventilation</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="acc-item">
+              <button class="acc-trigger" type="button" aria-expanded="false" id="accBtn3">
+                <span class="acc-num mono-xs">04</span>
+                <span class="acc-title">180-Point Handover &amp; 10-Yr Warranty</span>
+                <span class="acc-icon" aria-hidden="true">+</span>
+              </button>
+              <div class="acc-panel">
+                <div class="acc-panel-inner">
+                  <p>
+                    Before keys change hands, every MEP pressure test, electrical circuit, window
+                    gasket, waterproofing pond test, and joinery reveal passes a written 180-point
+                    audit backed by a transparent as-built maintenance dossier.
+                  </p>
+                  <div class="acc-tags">
+                    <span>10-Yr Structural</span>
+                    <span>As-Built CAD/MEP</span>
+                    <span>Pond Leak Tested</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 6: INTERACTIVE BENGALURU COST ESTIMATOR
          ========================================================= -->
     <section class="estimator section-pad" id="estimate">
       <div class="container">
         <div class="estimator-card reveal">
           <div class="estimator-left">
-            <span class="mono-label accent-text">04 / Interactive Budget Preview</span>
-            <h2 class="display-h2 light-text">
-              Frame your <em>investment.</em>
+            <span class="mono-label accent-text">06 / Interactive Budget Preview</span>
+            <h2 class="display-h2 light-text reveal-mask">
+              <span class="mask-line">Frame your</span>
+              <span class="mask-line"><em>investment.</em></span>
             </h2>
             <p class="body-md on-dark-muted">
               Adjust typology, area, and specification tier to preview typical Bengaluru turnkey
@@ -462,7 +694,7 @@
                 </div>
               </div>
 
-              <button class="btn btn-light btn-full" id="estSendBriefBtn">
+              <button class="btn btn-light btn-full" id="estSendBriefBtn" data-magnetic>
                 <span>Attach Scope to Inquiry</span>
                 <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
                   <path d="M2 7H12M12 7L7.5 2.5M12 7L7.5 11.5" stroke="currentColor" stroke-width="1.3" />
@@ -475,16 +707,29 @@
       </div>
     </section>
 
+    <!-- Editorial Craft Statement Band -->
+    <section class="quote-band" aria-label="Studio philosophy">
+      <div class="container quote-inner reveal">
+        <span class="quote-mark" aria-hidden="true">“</span>
+        <blockquote class="quote-text">
+          Architecture should feel inevitable — rooted in its soil, disciplined in its structure,
+          and effortlessly calm forty monsoons from today.
+        </blockquote>
+        <span class="mono-xs muted">KPR Constructions · Design &amp; Engineering Ethos · Bengaluru</span>
+      </div>
+    </section>
+
     <!-- =========================================================
-         SECTION 5: COMMISSION / CONTACT
+         SECTION 7: COMMISSION / CONTACT
          ========================================================= -->
     <section class="contact section-pad" id="contact">
       <div class="container">
         <div class="contact-grid">
           <div class="contact-info reveal">
-            <span class="mono-label">05 / Commission a Build</span>
-            <h2 class="display-h2">
-              Bring your <em>Bengaluru</em> plot to life.
+            <span class="mono-label">07 / Commission a Build</span>
+            <h2 class="display-h2 reveal-mask">
+              <span class="mask-line">Bring your <em>Bengaluru</em></span>
+              <span class="mask-line">plot to life.</span>
             </h2>
             <p class="body-md muted">
               Share your plot size, neighborhood, or preliminary vision. We can even adapt the
@@ -548,7 +793,7 @@
               </div>
 
               <div class="form-footer">
-                <button type="submit" class="btn btn-primary btn-lg" id="submitFormBtn">
+                <button type="submit" class="btn btn-primary btn-lg" id="submitFormBtn" data-magnetic>
                   <span>Submit Demo Inquiry</span>
                 </button>
                 <span class="mono-xs muted">Demo form · No data leaves your browser</span>
@@ -567,8 +812,9 @@
     </section>
   </main>
 
-  <!-- Minimal Architectural Footer -->
+  <!-- Minimal Architectural Footer with Scroll-Drifting Watermark -->
   <footer class="site-footer">
+    <div class="footer-watermark" id="footerWatermark" aria-hidden="true">KPR</div>
     <div class="container">
       <div class="footer-top">
         <div class="footer-brand">
@@ -579,9 +825,10 @@
           <a href="#buildStage">3D Build</a>
           <a href="#practice">Practice</a>
           <a href="#projects">Works</a>
+          <a href="#materials">Materials</a>
           <a href="#estimate">Estimator</a>
         </div>
-        <a href="#buildStage" class="back-top-btn" id="backTopBtn">
+        <a href="#buildStage" class="back-top-btn" id="backTopBtn" data-magnetic>
           <span>Replay 3D Build</span>
           <span aria-hidden="true">↑</span>
         </a>
