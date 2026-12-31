@@ -484,6 +484,8 @@ main > section[id] {
   position: relative;
   height: 680vh;
   background: #e6dfd3;
+  z-index: 1;
+  isolation: isolate;
 }
 
 .build-sticky {
@@ -842,6 +844,36 @@ main > section[id] {
 }
 
 /* ==========================================================================
+   Scroll-Linked Architectural Marquee Ribbon
+   ========================================================================== */
+.arch-marquee {
+  background: var(--bg-basalt);
+  color: rgba(244, 241, 236, 0.72);
+  border-block: 1px solid var(--line-dark);
+  padding-block: 1.25rem;
+  overflow: hidden;
+  position: relative;
+  z-index: 4;
+}
+
+.arch-marquee-track {
+  display: flex;
+  align-items: center;
+  gap: 2.2rem;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  will-change: transform;
+}
+
+.m-dot {
+  color: var(--accent);
+  font-size: 0.55rem;
+}
+
+/* ==========================================================================
    SECTION 2: PRACTICE & ENGINEERING
    ========================================================================== */
 .practice {
@@ -855,6 +887,13 @@ main > section[id] {
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   gap: clamp(2.5rem, 6vw, 5.5rem);
   align-items: center;
+  perspective: 1400px;
+}
+
+.practice-media {
+  transform-style: preserve-3d;
+  transition: transform 0.25s ease-out;
+  will-change: transform;
 }
 
 .photo-frame {

@@ -226,6 +226,89 @@ if (orbitBtn) {
   });
 }
 
+// Auto-Build Cinema Playback (smoothly scrolls through Stages 01 → 08 like a film!)
+const autoPlayBtn = document.getElementById('autoPlayBtn');
+const autoPlayIcon = document.getElementById('autoPlayIcon');
+const autoPlayLabel = document.getElementById('autoPlayLabel');
+let autoPlaying = false;
+let autoRaf = null;
+let autoStartTs = 0;
+let autoStartScroll = 0;
+
+function stopAutoPlay() {
+  autoPlaying = false;
+  if (autoRaf) cancelAnimationFrame(autoRaf);
+  autoRaf = null;
+  if (autoPlayBtn) autoPlayBtn.setAttribute('aria-pressed', 'false');
+  if (autoPlayIcon) autoPlayIcon.textContent = '▶';
+  if (autoPlayLabel) autoPlayLabel.textContent = 'Auto Build';
+}
+
+if (autoPlayBtn) {
+  autoPlayBtn.addEventListener('click', () => {
+    if (autoPlaying) { stopAutoPlay(); return; }
+    if (orbiting && orbitBtn) orbitBtn.click();
+    const start = buildStage.offsetTop;
+    const span = Math.max(1, buildStage.offsetHeight - window.innerHeight);
+    if (window.scrollY >= start + span - 24) {
+      window.scrollTo({ top: start, behavior: 'auto' });
+    }
+    autoPlaying = true;
+    autoStartTs = performance.now();
+    autoStartScroll = window.scrollY;
+    autoPlayBtn.setAttribute('aria-pressed', 'true');
+    autoPlayIcon.textContent = '❚❚';
+    autoPlayLabel.textContent = 'Pause';
+
+    const totalTarget = start + span;
+    const remaining = Math.max(200, totalTarget - autoStartScroll);
+    const duration = (remaining / span) * 18000;
+
+    function step(now) {
+      if (!autoPlaying) return;
+      const t = clamp((now - autoStartTs) / duration, 0, 1);
+      window.scrollTo({ top: autoStartScroll + remaining * t, behavior: 'auto' });
+      if (t < 1) {
+        autoRaf = requestAnimationFrame(step);
+      } else {
+        stopAutoPlay();
+      }
+    }
+    autoRaf = requestAnimationFrame(step);
+  });
+}
+
+// Cancel auto-build if user manually scrolls with wheel/touch
+window.addEventListener('wheel', () => autoPlaying && stopAutoPlay(), { passive: true });
+window.addEventListener('touchstart', () => autoPlaying && stopAutoPlay(), { passive: true });
+
+// Scroll-linked marquee track motion
+const marqueeTrack = document.getElementById('marqueeTrack');
+function updateMarquee() {
+  if (!marqueeTrack) return;
+  const shift = -((window.scrollY * 0.22) % 960);
+  marqueeTrack.style.transform = `translate3d(${shift.toFixed(1)}px, 0, 0)`;
+}
+window.addEventListener('scroll', updateMarquee, { passive: true });
+updateMarquee();
+
+// Tactile 3D tilt on project cards & practice photo (desktop pointers)
+if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  document.querySelectorAll('.project-card, .practice-media').forEach((card) => {
+    card.addEventListener('mousemove', (e) => {
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width;
+      const y = (e.clientY - r.top) / r.height;
+      const rotY = (x - 0.5) * 9;
+      const rotX = (0.5 - y) * 7;
+      card.style.transform = `perspective(1200px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) translateY(-4px)`;
+    });
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = '';
+    });
+  });
+}
+
 /* --------------------------------------------------------------------------
    3. Reveal Animations & Animated Counters
    -------------------------------------------------------------------------- */
