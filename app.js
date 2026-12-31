@@ -1,0 +1,445 @@
+/* ==========================================================================
+   KPR Constructions — Main Application Controller
+   Connects scroll position to Three.js 3D home construction stage + UI.
+   ========================================================================== */
+
+import { initBuildHouse3D, BUILD_STAGES } from './house3d.js';
+
+const PROJECTS = {
+  banyan: {
+    category: 'RESIDENTIAL · BENGALURU · 2025',
+    title: 'The Banyan Courtyard',
+    image: 'assets/project-villa.jpg',
+    alt: 'The Banyan Courtyard limestone and teak villa in Bengaluru',
+    description:
+      'Conceived around a mature rain tree, this serene courtyard residence blends hand-dressed warm limestone masonry, operable Burma teak louvers, and deep cantilevered slabs that keep living spaces naturally cooled throughout Bengaluru summers.',
+    specs: [
+      ['Built-Up Area', '6,400 sq. ft.'],
+      ['Delivery Mode', 'Turnkey Design-Build'],
+      ['Structural System', 'RCC Frame + Cantilever'],
+      ['Primary Facade', 'Limestone & Burma Teak'],
+      ['Passive Feature', 'Central Cooling Pond'],
+      ['Duration', '16 Months (Demo)']
+    ],
+    scopeType: 'Luxury Villa'
+  },
+  indiranagar: {
+    category: 'COMMERCIAL · BENGALURU · 2025',
+    title: 'Terraced Studio Block',
+    image: 'assets/project-commercial.jpg',
+    alt: 'Terraced Studio Block Grade-A commercial architecture in Bengaluru',
+    description:
+      'A boutique five-level workplace designed for creative and engineering teams. Sculptural vertical sandstone fins filter western sun while recessed landscaped terraces invite fresh air and greenery into every floor plate.',
+    specs: [
+      ['Built-Up Area', '28,500 sq. ft.'],
+      ['Delivery Mode', 'Core, Shell & Facade'],
+      ['Structural System', 'Post-Tensioned Slabs'],
+      ['Primary Facade', 'Sandstone Fins & Bronze'],
+      ['Sustainability', 'Rainwater + Solar Roof'],
+      ['Duration', '20 Months (Demo)']
+    ],
+    scopeType: 'Commercial Studio'
+  },
+  sadashivanagar: {
+    category: 'INTERIORS · BENGALURU · 2024',
+    title: 'Lightwell Pavilion',
+    image: 'assets/project-interiors.jpg',
+    alt: 'Lightwell Pavilion double-height terrazzo and concrete interior',
+    description:
+      'An exercise in quiet architectural proportion. A double-height volume pairs exposed board-formed concrete ceiling beams with honed pale terrazzo floors and a sculptural floating staircase crafted from seasoned Burma teak.',
+    specs: [
+      ['Built-Up Area', '4,200 sq. ft.'],
+      ['Delivery Mode', 'Structural Interior'],
+      ['Flooring Spec', 'In-Situ Honed Terrazzo'],
+      ['Joinery', 'Solid Burma Teak'],
+      ['Glazing', 'Slimline Bronze Sliders'],
+      ['Duration', '8 Months (Demo)']
+    ],
+    scopeType: 'Turnkey + Interiors'
+  },
+  pavilion: {
+    category: 'VILLA & TERRACE · BENGALURU · 2024',
+    title: 'Canopy Sky Terrace',
+    image: 'assets/project-pavilion.jpg',
+    alt: 'Canopy Sky Terrace rooftop pavilion with infinity pool at twilight',
+    description:
+      'Perched above Bengaluru’s emerald tree canopy, this twilight terrace pavilion integrates a 16-meter infinity lap pool, dramatic deep-eave steel and timber soffits, and warm indirect architectural lighting.',
+    specs: [
+      ['Built-Up Area', '7,800 sq. ft.'],
+      ['Delivery Mode', 'Turnkey Design-Build'],
+      ['Roof System', 'Steel Truss + Timber'],
+      ['Pool Spec', '16m Infinity Lap Pool'],
+      ['Lighting', '2700K Recessed Cove'],
+      ['Duration', '12 Months (Demo)']
+    ],
+    scopeType: 'Luxury Villa'
+  }
+};
+
+const clamp = (v, min = 0, max = 1) => Math.min(max, Math.max(min, v));
+
+/* --------------------------------------------------------------------------
+   1. Initialize Three.js 3D Home Stage + Timeline HUD
+   -------------------------------------------------------------------------- */
+const canvas = document.getElementById('villaCanvas');
+const buildStage = document.getElementById('buildStage');
+const buildSticky = document.getElementById('buildSticky');
+const siteHeader = document.getElementById('siteHeader');
+const openingOverlay = document.getElementById('openingOverlay');
+const stageBadge = document.getElementById('stageBadge');
+const stageElev = document.getElementById('stageElev');
+const stageTitle = document.getElementById('stageTitle');
+const stageDesc = document.getElementById('stageDesc');
+const stageBarFill = document.getElementById('stageBarFill');
+const stagePct = document.getElementById('stagePct');
+const stageTimeline = document.getElementById('stageTimeline');
+const webglFallback = document.getElementById('webglFallback');
+
+// Build right-side 8-stage timeline buttons
+const tlButtons = BUILD_STAGES.map((st, idx) => {
+  const btn = document.createElement('button');
+  btn.className = 'tl-item';
+  btn.type = 'button';
+  btn.id = `stageBtn${idx}`;
+  btn.setAttribute('aria-label', `Jump to stage ${st.num}: ${st.title}`);
+  btn.innerHTML = `<span class="tl-label">${st.num} · ${st.short}</span><span class="tl-dot" aria-hidden="true"></span>`;
+  btn.addEventListener('click', () => {
+    const start = buildStage.offsetTop;
+    const span = Math.max(1, buildStage.offsetHeight - window.innerHeight);
+    const targetP = idx === BUILD_STAGES.length - 1
+      ? 1.0
+      : st.range[0] + (st.range[1] - st.range[0]) * 0.65;
+    window.scrollTo({ top: start + span * targetP, behavior: 'smooth' });
+  });
+  stageTimeline.appendChild(btn);
+  return btn;
+});
+
+const house3D = initBuildHouse3D(canvas, {
+  onStageChange(idx, st) {
+    stageBadge.textContent = `STAGE ${st.num} / 08`;
+    stageElev.textContent = st.elevation;
+    stageTitle.textContent = st.title;
+    stageDesc.textContent = st.desc;
+
+    tlButtons.forEach((b, i) => {
+      b.classList.toggle('is-active', i === idx);
+      b.classList.toggle('is-done', i < idx);
+    });
+  },
+  onProgress(p, isDarkSky) {
+    const pct = Math.round(p * 100);
+    stageBarFill.style.width = `${pct}%`;
+    stagePct.textContent = `${String(pct).padStart(2, '0')}%`;
+
+    // Fade out opening title cleanly once scrolling begins
+    const fadeOut = clamp(1 - p / 0.085, 0, 1);
+    openingOverlay.style.opacity = String(fadeOut);
+    openingOverlay.style.transform = `translateY(${(1 - fadeOut) * -28}px)`;
+
+    // Adapt HUD colors smoothly when twilight arrives
+    const inStage = window.scrollY < buildStage.offsetTop + buildStage.offsetHeight - 80;
+    buildSticky.classList.toggle('is-twilight', isDarkSky);
+    siteHeader.classList.toggle('is-dark-sky', isDarkSky && inStage);
+  }
+});
+
+if (!house3D) {
+  canvas.hidden = true;
+  webglFallback.hidden = false;
+}
+
+// Feed scroll progress continuously into Three.js
+const navLinks = Array.from(document.querySelectorAll('.main-nav .nav-link'));
+const spySections = ['buildStage', 'practice', 'projects', 'estimate']
+  .map((id) => document.getElementById(id))
+  .filter(Boolean);
+
+function syncScroll() {
+  const stageTop = buildStage.offsetTop;
+  const stageSpan = Math.max(1, buildStage.offsetHeight - window.innerHeight);
+  const progress = clamp((window.scrollY - stageTop) / stageSpan, 0, 1);
+  if (house3D) house3D.setScrollProgress(progress);
+
+  // Switch header to solid frosted bar once past the 3D construction stage
+  const pastStage = window.scrollY >= stageTop + stageSpan + 40;
+  siteHeader.classList.toggle('is-solid', pastStage);
+  if (pastStage) siteHeader.classList.remove('is-dark-sky');
+
+  // Strict single active nav link underline
+  let activeId = spySections[0].id;
+  const probeY = window.scrollY + 140;
+  for (const sec of spySections) {
+    if (sec.offsetTop <= probeY) activeId = sec.id;
+  }
+  navLinks.forEach((link) => {
+    link.classList.toggle('is-active', link.getAttribute('href') === `#${activeId}`);
+  });
+}
+
+window.addEventListener('scroll', syncScroll, { passive: true });
+window.addEventListener('resize', syncScroll, { passive: true });
+syncScroll();
+
+if (house3D && 'IntersectionObserver' in window) {
+  const stageVisObs = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((e) => house3D.setVisible(e.isIntersecting));
+    },
+    { threshold: 0.01 }
+  );
+  stageVisObs.observe(buildStage);
+}
+
+/* --------------------------------------------------------------------------
+   2. Toolbar Controls (Lighting / Explode / 360° Free Orbit)
+   -------------------------------------------------------------------------- */
+const lightBtns = document.querySelectorAll('[data-light]');
+lightBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const mode = btn.dataset.light;
+    lightBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+    if (house3D) house3D.setLightMode(mode);
+  });
+});
+
+const explodeBtn = document.getElementById('explodeToggleBtn');
+let exploded = false;
+if (explodeBtn) {
+  explodeBtn.addEventListener('click', () => {
+    exploded = !exploded;
+    explodeBtn.setAttribute('aria-pressed', String(exploded));
+    if (house3D) house3D.setExplode(exploded);
+  });
+}
+
+const orbitBtn = document.getElementById('orbitToggleBtn');
+const orbitHint = document.getElementById('orbitHint');
+let orbiting = false;
+if (orbitBtn) {
+  orbitBtn.addEventListener('click', () => {
+    orbiting = !orbiting;
+    orbitBtn.setAttribute('aria-pressed', String(orbiting));
+    buildSticky.classList.toggle('is-orbit', orbiting);
+    if (orbitHint) orbitHint.hidden = !orbiting;
+    if (house3D) house3D.setOrbitMode(orbiting);
+  });
+}
+
+/* --------------------------------------------------------------------------
+   3. Reveal Animations & Animated Counters
+   -------------------------------------------------------------------------- */
+const revealEls = document.querySelectorAll('.reveal');
+if ('IntersectionObserver' in window) {
+  const revObs = new IntersectionObserver(
+    (entries, obs) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-revealed');
+          obs.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.12 }
+  );
+  revealEls.forEach((el) => revObs.observe(el));
+} else {
+  revealEls.forEach((el) => el.classList.add('is-revealed'));
+}
+
+const counters = document.querySelectorAll('[data-count]');
+if ('IntersectionObserver' in window) {
+  const cntObs = new IntersectionObserver(
+    (entries, obs) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const el = entry.target;
+        const target = Number(el.dataset.count || 0);
+        const suffix = el.dataset.suffix || '';
+        const t0 = performance.now();
+        function tick(now) {
+          const t = clamp((now - t0) / 1100, 0, 1);
+          el.textContent = `${Math.round(target * (1 - Math.pow(1 - t, 3)))}${suffix}`;
+          if (t < 1) requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+        obs.unobserve(el);
+      });
+    },
+    { threshold: 0.5 }
+  );
+  counters.forEach((c) => cntObs.observe(c));
+}
+
+/* --------------------------------------------------------------------------
+   4. Project Filter & Monograph Modal
+   -------------------------------------------------------------------------- */
+const filterBtns = document.querySelectorAll('.filter-btn');
+const projectCards = document.querySelectorAll('.project-card');
+filterBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const f = btn.dataset.filter;
+    filterBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+    projectCards.forEach((card) => {
+      card.classList.toggle('is-hidden', !(f === 'all' || card.dataset.category === f));
+    });
+  });
+});
+
+const modal = document.getElementById('projectModal');
+const modalCloseBtn = document.getElementById('modalCloseBtn');
+const modalImage = document.getElementById('modalImage');
+const modalCategory = document.getElementById('modalCategory');
+const modalTitle = document.getElementById('modalTitle');
+const modalDesc = document.getElementById('modalDesc');
+const modalSpecs = document.getElementById('modalSpecs');
+const modalInquireBtn = document.getElementById('modalInquireBtn');
+const inputScope = document.getElementById('inputScope');
+const inputMessage = document.getElementById('inputMessage');
+let activeProjectKey = null;
+
+function openModal(key) {
+  const data = PROJECTS[key];
+  if (!data || !modal) return;
+  activeProjectKey = key;
+  modalImage.src = data.image;
+  modalImage.alt = data.alt;
+  modalCategory.textContent = data.category;
+  modalTitle.textContent = data.title;
+  modalDesc.textContent = data.description;
+  modalSpecs.innerHTML = data.specs.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+  modal.classList.add('is-open');
+  modal.setAttribute('aria-hidden', 'false');
+  document.body.classList.add('modal-open');
+}
+
+function closeModal() {
+  if (!modal) return;
+  modal.classList.remove('is-open');
+  modal.setAttribute('aria-hidden', 'true');
+  document.body.classList.remove('modal-open');
+}
+
+projectCards.forEach((card) => card.addEventListener('click', () => openModal(card.dataset.project)));
+document.querySelectorAll('.open-project-btn').forEach((btn) =>
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    openModal(btn.dataset.project);
+  })
+);
+if (modalCloseBtn) modalCloseBtn.addEventListener('click', closeModal);
+if (modal) modal.addEventListener('click', (e) => e.target === modal && closeModal());
+document.addEventListener('keydown', (e) => e.key === 'Escape' && closeModal());
+if (modalInquireBtn) {
+  modalInquireBtn.addEventListener('click', () => {
+    const data = PROJECTS[activeProjectKey];
+    if (data && inputScope && inputMessage) {
+      inputScope.value = data.scopeType;
+      inputMessage.value = `Interested in a build similar to "${data.title}" (${data.specs[0][1]}) in Bengaluru.`;
+    }
+    closeModal();
+  });
+}
+
+/* --------------------------------------------------------------------------
+   5. Live Bengaluru Demo Cost Estimator
+   -------------------------------------------------------------------------- */
+const estTypePills = document.querySelectorAll('#estTypePills .est-pill');
+const estTierPills = document.querySelectorAll('#estTierPills .est-pill');
+const estAreaSlider = document.getElementById('estAreaSlider');
+const estAreaValue = document.getElementById('estAreaValue');
+const estPrice = document.getElementById('estPrice');
+const estRateNote = document.getElementById('estRateNote');
+const estTimeline = document.getElementById('estTimeline');
+const estSendBriefBtn = document.getElementById('estSendBriefBtn');
+
+const est = { type: 'Luxury Villa', rate: 3100, area: 4500, tier: 'Signature', mult: 1.0 };
+
+function fmtINR(v) {
+  return v >= 1e7 ? `₹${(v / 1e7).toFixed(2)} Cr` : `₹${Math.round(v / 1e5)} L`;
+}
+
+function updateEstimator() {
+  est.area = Number(estAreaSlider.value);
+  const lowR = Math.round(est.rate * est.mult * 0.94);
+  const highR = Math.round(est.rate * est.mult * 1.1);
+  estAreaValue.textContent = `${est.area.toLocaleString('en-IN')} sq. ft.`;
+  estPrice.textContent = `${fmtINR(lowR * est.area)} – ${fmtINR(highR * est.area)}`;
+  estRateNote.textContent = `~ ₹${lowR.toLocaleString('en-IN')} – ₹${highR.toLocaleString('en-IN')} / sq. ft. · Bengaluru demo avg.`;
+  const m = Math.max(6, Math.round(6 + est.area / 560));
+  estTimeline.textContent = `${m} – ${m + 3} months`;
+}
+
+estTypePills.forEach((p) =>
+  p.addEventListener('click', () => {
+    estTypePills.forEach((x) => x.classList.toggle('is-active', x === p));
+    est.type = p.textContent.trim();
+    est.rate = Number(p.dataset.rate || 3100);
+    updateEstimator();
+  })
+);
+estTierPills.forEach((p) =>
+  p.addEventListener('click', () => {
+    estTierPills.forEach((x) => x.classList.toggle('is-active', x === p));
+    est.tier = p.dataset.tier;
+    est.mult = Number(p.dataset.mult || 1.0);
+    updateEstimator();
+  })
+);
+if (estAreaSlider) estAreaSlider.addEventListener('input', updateEstimator);
+updateEstimator();
+
+if (estSendBriefBtn) {
+  estSendBriefBtn.addEventListener('click', () => {
+    inputScope.value = est.type;
+    inputMessage.value = `Demo Estimate Attached:\n• Typology: ${est.type}\n• Built-up Area: ${est.area.toLocaleString('en-IN')} sq. ft.\n• Tier: ${est.tier}\n• Indicative Range: ${estPrice.textContent}`;
+    document.getElementById('contact').scrollIntoView({ behavior: 'smooth' });
+  });
+}
+
+/* --------------------------------------------------------------------------
+   6. Demo Inquiry Form & Mobile Drawer
+   -------------------------------------------------------------------------- */
+const contactForm = document.getElementById('contactForm');
+const formSuccess = document.getElementById('formSuccess');
+const formSuccessCopy = document.getElementById('formSuccessCopy');
+const resetFormBtn = document.getElementById('resetFormBtn');
+
+if (contactForm) {
+  contactForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = document.getElementById('inputName').value.trim();
+    const email = document.getElementById('inputEmail').value.trim();
+    if (!name || !email || !email.includes('@')) {
+      const target = !name ? document.getElementById('inputName') : document.getElementById('inputEmail');
+      target.focus();
+      target.style.borderColor = '#b85a32';
+      return;
+    }
+    contactForm.hidden = true;
+    formSuccess.hidden = false;
+    formSuccessCopy.textContent = `Thank you, ${name}. Your demo inquiry for a ${inputScope.value} in Bengaluru was validated locally.`;
+  });
+}
+if (resetFormBtn) {
+  resetFormBtn.addEventListener('click', () => {
+    contactForm.reset();
+    contactForm.hidden = false;
+    formSuccess.hidden = true;
+  });
+}
+
+const menuToggle = document.getElementById('menuToggle');
+const mobileDrawer = document.getElementById('mobileDrawer');
+function toggleDrawer(force) {
+  const open = typeof force === 'boolean' ? force : !mobileDrawer.classList.contains('is-open');
+  mobileDrawer.classList.toggle('is-open', open);
+  menuToggle.classList.toggle('is-open', open);
+  menuToggle.setAttribute('aria-expanded', String(open));
+  mobileDrawer.setAttribute('aria-hidden', String(!open));
+  document.body.classList.toggle('modal-open', open);
+}
+if (menuToggle && mobileDrawer) {
+  menuToggle.addEventListener('click', () => toggleDrawer());
+  mobileDrawer.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => toggleDrawer(false)));
+}
